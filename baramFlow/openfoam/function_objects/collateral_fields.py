@@ -4,7 +4,7 @@
 from baramFlow.coredb.coredb_reader import CoreDBReader
 from baramFlow.coredb.general_db import GeneralDB
 from baramFlow.coredb.numerical_db import NumericalDB
-
+from baramFlow.coredb.reference_values_db import ReferenceValuesDB
 
 def _foAgeBase():
     data = {
@@ -67,6 +67,30 @@ def _foTotalPressureBase():
 
     return data
 
+
+def _foPressureCoeffBase():
+    db = CoreDBReader()
+    magUInf = float(db.getValue(ReferenceValuesDB.REFERENCE_VALUES_XPATH + '/velocity'))
+    rhoInf = float(db.getValue(ReferenceValuesDB.REFERENCE_VALUES_XPATH + '/density'))
+    referencePressure = float(db.getValue(ReferenceValuesDB.REFERENCE_VALUES_XPATH + '/pressure'))
+
+    if GeneralDB.isDensityBased():
+        pInf = referencePressure
+    else:
+        operatingPressure = float(db.getValue(GeneralDB.OPERATING_CONDITIONS_XPATH + '/pressure'))
+        pInf = referencePressure + operatingPressure
+
+    data = {
+        'type': 'pressure',
+        'libs': ['fieldFunctionObjects'],
+        'mode': 'staticCoeff',
+        'result': 'Cp',
+        'pInf': pInf,
+        'UInf': [magUInf, 0, 0],
+        'rhoInf': rhoInf,
+    }
+
+    return data
 
 def _foVorticityBase():
     data = {
@@ -202,6 +226,13 @@ def foTotalPressureMonitor(rname: str, interval):
     return data
 
 
+def foPressureCoeffMonitor(rname: str, interval):
+    data = _foPressureCoeffBase()
+    data.update(_additionalEntriesForMonitor(rname, interval))
+
+    return data
+
+
 def foVorticityMonitor(rname: str, interval):
     data = _foVorticityBase()
     data.update(_additionalEntriesForMonitor(rname, interval))
@@ -267,6 +298,13 @@ def foQReport(rname: str):
 
 def foTotalPressureReport(rname: str):
     data = _foTotalPressureBase()
+    data.update(_additionalEntriesForReport(rname))
+
+    return data
+
+
+def foPressureCoeffReport(rname: str):
+    data = _foPressureCoeffBase()
     data.update(_additionalEntriesForReport(rname))
 
     return data
