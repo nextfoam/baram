@@ -9,13 +9,13 @@ from libbaram.run import runParallelUtility
 
 from baramFlow.coredb.boundary_db import BoundaryDB, BoundaryType
 from baramFlow.coredb.coredb_reader import CoreDBReader
-from baramFlow.base.field import AGE, HEAT_TRANSFER_COEFF, MACH_NUMBER, Q, TOTAL_PRESSURE, VORTICITY, WALL_HEAT_FLUX
+from baramFlow.base.field import AGE, HEAT_TRANSFER_COEFF, MACH_NUMBER, Q, TOTAL_PRESSURE, PRESSURE_COEFF, VORTICITY, WALL_HEAT_FLUX
 from baramFlow.base.field import WALL_SHEAR_STRESS, WALL_Y_PLUS, CollateralField, Field, CELSIUS_TEMPERATURE
 from baramFlow.openfoam import parallel
 from baramFlow.openfoam.file_system import FileSystem
 from baramFlow.openfoam.function_objects import FoDict
 from baramFlow.openfoam.function_objects.collateral_fields import foAgeReport, foHeatTransferCoefficientReport
-from baramFlow.openfoam.function_objects.collateral_fields import foMachNumberReport, foQReport, foTotalPressureReport
+from baramFlow.openfoam.function_objects.collateral_fields import foMachNumberReport, foQReport, foTotalPressureReport, foPressureCoeffReport
 from baramFlow.openfoam.function_objects.collateral_fields import foVorticityReport, foWallHeatFluxReport
 from baramFlow.openfoam.function_objects.collateral_fields import foWallShearStressReport, foWallYPlusReport
 from baramFlow.openfoam.function_objects.collateral_fields import foCelsiusTemperatureReport
@@ -58,6 +58,9 @@ def collateralFieldDict(fields: list[Field]) -> dict:
 
         if TOTAL_PRESSURE in fields:
             functions[f'collateralTotalPressure_{rname}'] = foTotalPressureReport(rname)
+
+        if PRESSURE_COEFF in fields:
+            functions[f'collateralPressureCoeff_{rname}'] = foPressureCoeffReport(rname)
 
         if VORTICITY in fields:
             functions[f'collateralVorticity_{rname}'] = foVorticityReport(rname)
