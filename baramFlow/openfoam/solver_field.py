@@ -4,7 +4,7 @@
 from baramFlow.base.constants import VectorComponent
 from baramFlow.base.field import AGE, COORDINATE, DENSITY, HEAT_TRANSFER_COEFF, MACH_NUMBER, INTERMITTENCY
 from baramFlow.base.field import MODIFIED_TURBULENT_VISCOSITY, PRESSURE, Q, SPECIFIC_DISSIPATION_RATE
-from baramFlow.base.field import TEMPERATURE, TOTAL_PRESSURE, TURBULENT_DISSIPATION_RATE, TURBULENT_KINETIC_ENERGY
+from baramFlow.base.field import TEMPERATURE, TOTAL_PRESSURE, PRESSURE_COEFF, TURBULENT_DISSIPATION_RATE, TURBULENT_KINETIC_ENERGY
 from baramFlow.base.field import VELOCITY, VORTICITY, WALL_HEAT_FLUX, WALL_SHEAR_STRESS, WALL_Y_PLUS
 from baramFlow.base.field import CELSIUS_TEMPERATURE, TRANSITION_ONSET_MOMENTUM_THICKNESS_RE
 from baramFlow.base.field import BasicField, CollateralField, Field, GeometryField, PhaseField, SpecieField
@@ -38,6 +38,7 @@ SOLVER_FIELDS = {
     MACH_NUMBER                             : 'Mach',
     Q                                       : 'Q',
     TOTAL_PRESSURE                          : 'totalPressure',
+    PRESSURE_COEFF                          : 'Cp',
     VORTICITY                               : 'vorticity',
     WALL_HEAT_FLUX                          : 'wallHeatFlux',
     WALL_SHEAR_STRESS                       : 'wallShearStress',
@@ -77,7 +78,7 @@ def getSolverComponentName(field: Field, component: VectorComponent) -> str:
 
 
 def getAvailableFlowFields():
-    fields: list[Field] = [PRESSURE, VELOCITY]
+    fields = [PRESSURE, VELOCITY]
 
     # Fields depending on the turbulence model
     rasModel = TurbulenceModelsDB.getRASModel()
@@ -102,14 +103,11 @@ def getAvailableFlowFields():
 
     # Material fields on multiphase model
     if ModelsDB.isMultiphaseModelOn():
-        secondaries = RegionDB.getSecondaryMaterials('')  # Multiphase solvers do not support multi-region
-        for mid in secondaries:
-            field = PhaseField(mid)
-            fields.append(field)
+        for mid, _, _, phase in MaterialDB.getMaterials():
+            if phase == Phase.SOLID.value:
+                continue
 
-        if len(secondaries) > 1:  # multiphaseInterFoam leaves a field file for primary material
-            primary = RegionDB.getMaterial('')  # Multiphase solvers do not support multi-region
-            field = PhaseField(primary)
+            field = PhaseField(mid)
             fields.append(field)
 
     elif ModelsDB.isSpeciesModelOn():

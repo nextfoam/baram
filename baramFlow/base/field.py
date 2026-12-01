@@ -79,9 +79,6 @@ class PhaseField(Field):
         return MaterialDB.getName(self._codeName)
 
 
-ALL_PHASES  = PhaseField('0')
-
-
 class SpecieField(Field):
     def __init__(self, codeName: str):
         super().__init__(FieldCategory.SPECIE, codeName, FieldType.SCALAR)
@@ -89,9 +86,6 @@ class SpecieField(Field):
     @property
     def text(self) -> str:
         return MaterialDB.getName(self._codeName)
-
-
-ALL_SPECIES = SpecieField('0')
 
 
 class UserScalarField(Field):
@@ -125,6 +119,7 @@ HEAT_TRANSFER_COEFF = CollateralField('heatTransferCoeff')
 MACH_NUMBER         = CollateralField('machNumber')
 Q                   = CollateralField('Q')
 TOTAL_PRESSURE      = CollateralField('totalPressure')
+PRESSURE_COEFF      = CollateralField('pressureCoeff')
 VORTICITY           = CollateralField('vorticity', FieldType.VECTOR)
 WALL_HEAT_FLUX      = CollateralField('wallHeatFlux')
 WALL_SHEAR_STRESS   = CollateralField('wallShearStress', FieldType.VECTOR)
@@ -140,10 +135,6 @@ ALL_FIELDS: dict[tuple[FieldCategory, str], Field] = {
     (TURBULENT_DISSIPATION_RATE.category,   TURBULENT_DISSIPATION_RATE.codeName):   TURBULENT_DISSIPATION_RATE,
     (SPECIFIC_DISSIPATION_RATE.category,    SPECIFIC_DISSIPATION_RATE.codeName):    SPECIFIC_DISSIPATION_RATE,
     (MODIFIED_TURBULENT_VISCOSITY.category, MODIFIED_TURBULENT_VISCOSITY.codeName): MODIFIED_TURBULENT_VISCOSITY,
-    (INTERMITTENCY.category,                INTERMITTENCY.codeName):                INTERMITTENCY,
-    (TRANSITION_ONSET_MOMENTUM_THICKNESS_RE.category,
-                                            TRANSITION_ONSET_MOMENTUM_THICKNESS_RE.codeName):
-                                                                                    TRANSITION_ONSET_MOMENTUM_THICKNESS_RE,
     (TEMPERATURE.category,                  TEMPERATURE.codeName):                  TEMPERATURE,
     (DENSITY.category,                      DENSITY.codeName):                      DENSITY,
     (AGE.category,                          AGE.codeName):                          AGE,
@@ -151,6 +142,7 @@ ALL_FIELDS: dict[tuple[FieldCategory, str], Field] = {
     (MACH_NUMBER.category,                  MACH_NUMBER.codeName):                  MACH_NUMBER,
     (Q.category,                            Q.codeName):                            Q,
     (TOTAL_PRESSURE.category,               TOTAL_PRESSURE.codeName):               TOTAL_PRESSURE,
+    (PRESSURE_COEFF.category,               PRESSURE_COEFF.codeName):               PRESSURE_COEFF,
     (VORTICITY.category,                    VORTICITY.codeName):                    VORTICITY,
     (WALL_HEAT_FLUX.category,               WALL_HEAT_FLUX.codeName):               WALL_HEAT_FLUX,
     (WALL_SHEAR_STRESS.category,            WALL_SHEAR_STRESS.codeName):            WALL_SHEAR_STRESS,
@@ -168,8 +160,6 @@ def _getPredefinedFieldText(field: Field):
         TURBULENT_DISSIPATION_RATE: QCoreApplication.translate('PostField', 'Turbulent Dissipation Rate'),
         SPECIFIC_DISSIPATION_RATE: QCoreApplication.translate('PostField', 'Specific Dissipation Rate'),
         MODIFIED_TURBULENT_VISCOSITY: QCoreApplication.translate('PostField', 'Modified Turbulent Viscosity'),
-        INTERMITTENCY: QCoreApplication.translate('PostField', 'Intermittency'),
-        TRANSITION_ONSET_MOMENTUM_THICKNESS_RE: QCoreApplication.translate('PostField', 'Transition Onset Momentum Thickness Re'),
         TEMPERATURE: QCoreApplication.translate('PostField', 'Temperature'),
         DENSITY: QCoreApplication.translate('PostField', 'Density'),
         AGE: QCoreApplication.translate('PostField', 'Age'),
