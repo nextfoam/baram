@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 
 import qasync
-from PySide6.QtWidgets import QDialog
+from PySide6.QtWidgets import QDialog, QPushButton
 
 from libbaram.simple_db.simple_schema import ValidationError
 from widgets.async_message_box import AsyncMessageBox
@@ -11,6 +11,7 @@ from widgets.multi_selector_dialog import SelectorItem, MultiSelectorDialog
 from baramMesh.app import app
 from baramMesh.db.configurations_schema import CFDType
 from .thickness_form import ThicknessForm
+from .yplus_calculator_dialog import YPlusCalculatorDialog
 from .boundary_setting_dialog_ui import Ui_BoundarySettingDialog
 
 
@@ -24,6 +25,8 @@ class BoundarySettingDialog(QDialog):
         self._ui.setupUi(self)
 
         self._thicknessForm = ThicknessForm(self._ui)
+        self._yPlusButton = QPushButton(self.tr('Estimate y+...'))
+        self._ui.thickness.layout().addRow('', self._yPlusButton)
 
         self._groupId = groupId
         self._db = db
@@ -95,6 +98,7 @@ class BoundarySettingDialog(QDialog):
 
     def _connectSignalsSlots(self):
         self._thicknessForm.modelChanged.connect(self.adjustSize)
+        self._yPlusButton.clicked.connect(self._openYPlusCalculator)
         self._ui.select.clicked.connect(self._selectBoundaries)
         self._ui.ok.clicked.connect(self._accept)
         self._ui.cancel.clicked.connect(self.close)
@@ -170,3 +174,21 @@ class BoundarySettingDialog(QDialog):
             return key[:-1], True
 
         return key, False
+
+    def _openYPlusCalculator(self):
+        dialog = YPlusCalculatorDialog(
+            self,
+            nLayers=self._ui.numberOfLayers.text(),
+            expansionRatio=self._ui.expansionRatio.text(),
+        )
+        dialog.applied.connect(self._applyYPlusResult)
+        dialog.exec()
+
+    def _applyYPlusResult(self, firstLayerThickness, totalThickness, nLayers, expansionRatio):
+        self._ui.sizeSpecificationRelative.setChecked(False)
+        self._ui.firstAndExpansion.click()
+        self._ui.numberOfLayers.setText(str(nLayers))
+        self._ui.firstLayerThickness.setText(f'{firstLayerThickness:.6g}')
+        self._ui.totalThickness.setText(f'{totalThickness:.6g}')
+        self._ui.expansionRatio.setText(f'{expansionRatio:.6g}')
+        self._ui.minTotalThickness.setText(f'{0.1 * totalThickness:.6g}')
