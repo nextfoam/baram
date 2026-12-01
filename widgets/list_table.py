@@ -71,7 +71,7 @@ class ListTable(QFrame):
 
         self._items = {}
 
-    def setBackgroundColor(self, color=Qt.GlobalColor.white):
+    def setBackgroundColor(self, color=Qt.GlobalColor.transparent):
         palette = QPalette()
         palette.setColor(QPalette.ColorRole.Window, color)
         self.setAutoFillBackground(True)
